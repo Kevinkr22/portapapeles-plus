@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Portapapeles+ — Configuración</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>📋 Portapapeles+</h1>
+    <p class="sub">Configuración del historial del portapapeles</p>
+
+    <section>
+      <h2>Historial del portapapeles</h2>
+      <label class="row"><span><b>Guardar historial</b><small>Guarda varios elementos para usarlos después. Ábrelo con <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</small></span>
+        <input type="checkbox" data-key="enabled"></label>
+      <label class="row"><span><b>Qué capturar</b><small>«Todo el sistema» incluye lo copiado en cualquier aplicación (Windows o Ubuntu) mientras el navegador esté abierto.</small></span>
+        <select data-key="captureMode">
+          <option value="system">Todo el sistema</option>
+          <option value="browser">Solo dentro del navegador</option>
+        </select></label>
+      <label class="row"><span><b>Elementos máximos</b><small>Sin contar los anclados. Windows guarda 25.</small></span>
+        <input type="number" min="5" max="1000" step="1" data-key="maxItems" data-type="number"></label>
+      <label class="row"><span><b>Guardar imágenes</b></span>
+        <input type="checkbox" data-key="captureImages"></label>
+      <label class="row"><span><b>Tamaño máximo de imagen (MB)</b><small>Windows admite hasta 4 MB por elemento.</small></span>
+        <input type="number" min="1" max="50" step="1" data-key="maxImageMB" data-type="number"></label>
+      <label class="row"><span><b>Intervalo de lectura (ms)</b><small>Cada cuánto se revisa el portapapeles del sistema.</small></span>
+        <input type="number" min="300" max="10000" step="100" data-key="pollInterval" data-type="number"></label>
+      <label class="row"><span><b>Borrar al iniciar el navegador</b><small>Como Windows al reiniciar: se borra todo salvo lo anclado.</small></span>
+        <input type="checkbox" data-key="clearOnStartup"></label>
+    </section>
+
+    <section>
+      <h2>Pegado y acciones</h2>
+      <label class="row"><span><b>Pegar automáticamente</b><small>Al elegir un elemento se pega en el campo activo de la página. Si no es posible, solo se copia.</small></span>
+        <input type="checkbox" data-key="autoPaste"></label>
+      <label class="row"><span><b>Acciones sugeridas</b><small>Muestra acciones para fechas, teléfonos, correos, enlaces y colores copiados.</small></span>
+        <input type="checkbox" data-key="suggestedActions"></label>
+      <label class="row"><span><b>Menú contextual</b><small>Clic derecho en un campo de texto → «Pegar desde Portapapeles+».</small></span>
+        <input type="checkbox" data-key="contextMenu"></label>
+      <div class="row"><span><b>Atajo de teclado</b><small>Actual: <code id="shortcut">—</code></small></span>
+        <button id="shortcutBtn">Cambiar atajo</button></div>
+    </section>
+
+    <section>
+      <h2>Sincronización entre dispositivos</h2>
+      <label class="row"><span><b>Sincronizar elementos anclados</b><small>Usa la cuenta con la que tienes la sesión iniciada en el navegador (Windows ↔ Ubuntu). Solo texto, hasta 2000 caracteres por elemento.</small></span>
+        <input type="checkbox" data-key="sync"></label>
+    </section>
+
+    <section>
+      <h2>Privacidad</h2>
+      <label class="row"><span><b>Ignorar ventanas de incógnito</b><small>Requiere permitir la extensión en incógnito para poder detectarlas.</small></span>
+        <input type="checkbox" data-key="ignoreIncognito"></label>
+      <label class="col"><span><b>Sitios excluidos</b><small>Un dominio por línea (por ejemplo <code>mibanco.com</code>). Lo que copies en ellos no se guardará.</small></span>
+        <textarea data-key="excludedSites" data-type="lines" rows="4" placeholder="mibanco.com&#10;gestor-de-contraseñas.com"></textarea></label>
+    </section>
+
+    <section>
+      <h2>Datos</h2>
+      <p class="stats" id="stats"></p>
+      <div class="buttons">
+        <button id="exportBtn">Exportar copia de seguridad</button>
+        <button id="importBtn">Importar…</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button id="clearBtn" class="danger">Borrar datos del portapapeles</button>
+      </div>
+      <small>«Borrar datos» elimina todo el historial, incluidos los anclados, y vacía el portapapeles.</small>
+    </section>
+
+    <p id="saved" class="saved">✔ Guardado</p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

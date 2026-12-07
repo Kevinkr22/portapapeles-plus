@@ -1,0 +1,32 @@
+:root {
+  --bg: #f3f3f3; --card: #fff; --text: #1b1b1b; --muted: #666; --border: #e0e0e0; --accent: #0b63c5; --danger: #c42b1c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #202020; --card: #2c2c2c; --text: #f0f0f0; --muted: #a8a8a8; --border: #3d3d3d; --accent: #60a5fa; }
+}
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI", Ubuntu, system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { margin: 0; font-size: 26px; }
+.sub { margin: 2px 0 20px; color: var(--muted); }
+section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 18px 14px; margin-bottom: 16px; }
+h2 { font-size: 15px; margin: 12px 0 4px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.row:last-child { border-bottom: 0; }
+.col { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.row span, .col span { display: flex; flex-direction: column; }
+small { color: var(--muted); font-size: 12px; }
+input[type=checkbox] { width: 40px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+input[type=number], select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+}
+input[type=number] { width: 90px; }
+textarea { width: 100%; resize: vertical; }
+button { font: inherit; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.danger { color: var(--danger); }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+kbd, code { font-family: Consolas, "Ubuntu Mono", monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+.stats { margin: 6px 0; color: var(--muted); }
+.saved { position: fixed; bottom: 16px; right: 16px; background: #1e7e34; color: #fff; padding: 6px 14px; border-radius: 6px; opacity: 0; transition: .3s; }
+.saved.show { opacity: 1; }

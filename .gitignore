@@ -1,0 +1,13 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Paquetes generados
+*.zip
+*.crx
+*.pem
+
+# Editores
+.vscode/
+.idea/
