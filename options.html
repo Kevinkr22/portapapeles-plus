@@ -10,9 +10,64 @@
     <h1>📋 Portapapeles+</h1>
     <p class="sub">Configuración del historial del portapapeles</p>
 
+    <div class="pledge">
+      <h2>🛡 Tu información no sale de tu equipo</h2>
+      <ul>
+        <li>Sin servidores, sin analíticas y sin publicidad: la extensión no envía datos a ningún sitio.</li>
+        <li>El OCR, los códigos QR, la detección de datos sensibles y la IA (traducir/resumir) funcionan localmente.</li>
+        <li>Lo único que puede salir es lo que tú decidas sincronizar con la cuenta de tu navegador (cifrado si usas PIN).</li>
+      </ul>
+    </div>
+
     <section>
-      <h2>Historial del portapapeles</h2>
-      <label class="row"><span><b>Guardar historial</b><small>Guarda varios elementos para usarlos después. Ábrelo con <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</small></span>
+      <h2>🔐 Bloqueo con PIN y cifrado</h2>
+      <p class="desc" id="vaultStatus">—</p>
+      <div class="buttons" id="vaultButtons"></div>
+      <label class="row"><span><b>Bloquear automáticamente</b><small>Minutos sin usar el historial antes de bloquearlo (0 = solo al cerrar el navegador).</small></span>
+        <input type="number" min="0" max="1440" step="1" data-key="autoLockMinutes" data-type="number"></label>
+      <small>El historial se cifra con AES-256-GCM. Tu PIN protege la clave (PBKDF2, 600 000 iteraciones) y nunca se guarda. Si olvidas el PIN, no hay forma de recuperar el historial.</small>
+    </section>
+
+    <section>
+      <h2>🕵️ Datos sensibles</h2>
+      <p class="desc">Se detectan tarjetas, cuentas IBAN, cédulas/RUC, códigos de verificación, claves de API, tokens, claves privadas y posibles contraseñas.</p>
+      <label class="row"><span><b>Al copiar un dato sensible</b></span>
+        <select data-key="sensitiveMode">
+          <option value="expire">Guardarlo oculto y borrarlo pronto</option>
+          <option value="ignore">No guardarlo</option>
+          <option value="keep">Guardarlo oculto</option>
+        </select></label>
+      <label class="row"><span><b>Borrar después de (segundos)</b><small>Mínimo 30 s.</small></span>
+        <input type="number" min="30" max="3600" step="10" data-key="sensitiveSeconds" data-type="number"></label>
+      <label class="row"><span><b>Vaciar también el portapapeles del sistema</b><small>Pasado ese tiempo, si el dato sigue en el portapapeles, se borra (no afecta a lo que copies después).</small></span>
+        <input type="checkbox" data-key="clearClipboardAfterSensitive"></label>
+      <small>Los datos sensibles nunca se sincronizan, no se exportan, no aparecen en el menú contextual y se muestran ocultos (👁 para verlos).</small>
+    </section>
+
+    <section>
+      <h2>🧹 Privacidad</h2>
+      <label class="row"><span><b>Limpiar el rastreo de los enlaces</b><small>Quita utm_*, fbclid, gclid y similares de los enlaces que copias.</small></span>
+        <input type="checkbox" data-key="cleanTrackingLinks"></label>
+      <label class="row"><span><b>Borrar elementos antiguos</b><small>Los anclados nunca se borran.</small></span>
+        <select data-key="retentionHours" data-type="number">
+          <option value="0">Nunca</option>
+          <option value="1">Después de 1 hora</option>
+          <option value="24">Después de 1 día</option>
+          <option value="168">Después de 1 semana</option>
+          <option value="720">Después de 30 días</option>
+        </select></label>
+      <label class="row"><span><b>Borrar al iniciar el navegador</b><small>Como Windows al reiniciar: se borra todo salvo lo anclado.</small></span>
+        <input type="checkbox" data-key="clearOnStartup"></label>
+      <label class="row"><span><b>Ignorar ventanas privadas / de incógnito</b><small>Requiere permitir la extensión en incógnito para poder detectarlas.</small></span>
+        <input type="checkbox" data-key="ignoreIncognito"></label>
+      <label class="col"><span><b>Sitios excluidos</b><small>Un dominio por línea (por ejemplo <code>mibanco.com</code>). Ahí no se guarda lo que copies ni se expanden fragmentos.</small></span>
+        <textarea data-key="excludedSites" data-type="lines" rows="4" placeholder="mibanco.com&#10;gestor-de-contraseñas.com"></textarea></label>
+      <small>Consejo: usa ⏸ en el panel para pausar el guardado mientras manejas información privada.</small>
+    </section>
+
+    <section>
+      <h2>📋 Historial del portapapeles</h2>
+      <label class="row"><span><b>Guardar historial</b><small>Ábrelo con <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</small></span>
         <input type="checkbox" data-key="enabled"></label>
       <label class="row"><span><b>Qué capturar</b><small>«Todo el sistema» incluye lo copiado en cualquier aplicación (Windows o Ubuntu) mientras el navegador esté abierto.</small></span>
         <select data-key="captureMode">
@@ -27,50 +82,66 @@
         <input type="number" min="1" max="50" step="1" data-key="maxImageMB" data-type="number"></label>
       <label class="row"><span><b>Intervalo de lectura (ms)</b><small>Cada cuánto se revisa el portapapeles del sistema.</small></span>
         <input type="number" min="300" max="10000" step="100" data-key="pollInterval" data-type="number"></label>
-      <label class="row"><span><b>Borrar al iniciar el navegador</b><small>Como Windows al reiniciar: se borra todo salvo lo anclado.</small></span>
-        <input type="checkbox" data-key="clearOnStartup"></label>
     </section>
 
     <section>
-      <h2>Pegado y acciones</h2>
+      <h2>⚡ Pegado, fragmentos y acciones</h2>
       <label class="row"><span><b>Pegar automáticamente</b><small>Al elegir un elemento se pega en el campo activo de la página. Si no es posible, solo se copia.</small></span>
         <input type="checkbox" data-key="autoPaste"></label>
-      <label class="row"><span><b>Acciones sugeridas</b><small>Muestra acciones para fechas, teléfonos, correos, enlaces y colores copiados.</small></span>
+      <label class="row"><span><b>Expandir fragmentos</b><small>Escribe un atajo (p. ej. <code>;firma</code>) y se reemplaza por su texto. Se gestionan en la pestaña 📝 del panel. Nunca actúa en campos de contraseña.</small></span>
+        <input type="checkbox" data-key="snippetsEnabled"></label>
+      <label class="row"><span><b>Acciones sugeridas</b><small>Fechas, teléfonos, correos, enlaces y colores copiados.</small></span>
         <input type="checkbox" data-key="suggestedActions"></label>
       <label class="row"><span><b>Menú contextual</b><small>Clic derecho en un campo de texto → «Pegar desde Portapapeles+».</small></span>
         <input type="checkbox" data-key="contextMenu"></label>
-      <div class="row"><span><b>Atajo de teclado</b><small>Actual: <code id="shortcut">—</code></small></span>
+      <label class="row"><span><b>Idioma para traducir y resumir</b><small id="aiNote">Usa la IA integrada del navegador (Chrome 138 o posterior), sin enviar el texto a Internet.</small></span>
+        <select data-key="translateTarget">
+          <option value="es">Español</option>
+          <option value="en">Inglés</option>
+          <option value="pt">Portugués</option>
+          <option value="fr">Francés</option>
+          <option value="de">Alemán</option>
+          <option value="it">Italiano</option>
+        </select></label>
+      <div class="row"><span><b>Atajo de teclado</b><small>Actual: <code id="shortcut">—</code></small><small id="shortcutHelp"></small></span>
         <button id="shortcutBtn">Cambiar atajo</button></div>
     </section>
 
     <section>
-      <h2>Sincronización entre dispositivos</h2>
-      <label class="row"><span><b>Sincronizar elementos anclados</b><small>Usa la cuenta con la que tienes la sesión iniciada en el navegador (Windows ↔ Ubuntu). Solo texto, hasta 2000 caracteres por elemento.</small></span>
+      <h2>☁ Sincronización entre dispositivos</h2>
+      <label class="row"><span><b>Sincronizar elementos anclados</b><small>Usa la cuenta con la que tienes sesión en el navegador (Windows ↔ Ubuntu). Solo texto, hasta 1500 caracteres por elemento. Si usas PIN, se sincronizan cifrados: usa el mismo PIN en todos tus equipos.</small></span>
         <input type="checkbox" data-key="sync"></label>
     </section>
 
     <section>
-      <h2>Privacidad</h2>
-      <label class="row"><span><b>Ignorar ventanas de incógnito</b><small>Requiere permitir la extensión en incógnito para poder detectarlas.</small></span>
-        <input type="checkbox" data-key="ignoreIncognito"></label>
-      <label class="col"><span><b>Sitios excluidos</b><small>Un dominio por línea (por ejemplo <code>mibanco.com</code>). Lo que copies en ellos no se guardará.</small></span>
-        <textarea data-key="excludedSites" data-type="lines" rows="4" placeholder="mibanco.com&#10;gestor-de-contraseñas.com"></textarea></label>
-    </section>
-
-    <section>
-      <h2>Datos</h2>
+      <h2>💾 Datos</h2>
       <p class="stats" id="stats"></p>
+      <label class="row"><span><b>Cifrar la copia de seguridad con contraseña</b><small>Muy recomendable: el archivo exportado contiene tu historial.</small></span>
+        <input type="checkbox" id="encryptExport" checked></label>
       <div class="buttons">
         <button id="exportBtn">Exportar copia de seguridad</button>
         <button id="importBtn">Importar…</button>
-        <input type="file" id="importFile" accept="application/json" hidden>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
         <button id="clearBtn" class="danger">Borrar datos del portapapeles</button>
       </div>
-      <small>«Borrar datos» elimina todo el historial, incluidos los anclados, y vacía el portapapeles.</small>
+      <small>La copia incluye historial y fragmentos, pero nunca los datos sensibles. «Borrar datos» elimina todo el historial (incluidos los anclados) y vacía el portapapeles.</small>
     </section>
 
     <p id="saved" class="saved">✔ Guardado</p>
   </main>
+
+  <dialog id="dlg">
+    <form method="dialog" id="dlgForm">
+      <h3 id="dlgTitle"></h3>
+      <p id="dlgText"></p>
+      <div id="dlgFields"></div>
+      <p id="dlgError" class="error"></p>
+      <div class="buttons end">
+        <button value="cancel" formnovalidate>Cancelar</button>
+        <button value="ok" id="dlgOk" class="primary">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="options.js"></script>
 </body>
 </html>

@@ -30,3 +30,19 @@ kbd, code { font-family: Consolas, "Ubuntu Mono", monospace; font-size: 12px; ba
 .stats { margin: 6px 0; color: var(--muted); }
 .saved { position: fixed; bottom: 16px; right: 16px; background: #1e7e34; color: #fff; padding: 6px 14px; border-radius: 6px; opacity: 0; transition: .3s; }
 .saved.show { opacity: 1; }
+
+/* v1.1 */
+.pledge { background: linear-gradient(135deg, #e8f3ff, #eefbf1); border: 1px solid #b9d7f5; border-radius: 10px; padding: 4px 18px 8px; margin-bottom: 16px; }
+.pledge h2 { color: #0b4f9c; }
+.pledge ul { margin: 6px 0; padding-left: 20px; }
+@media (prefers-color-scheme: dark) { .pledge { background: linear-gradient(135deg, #16283d, #17301f); border-color: #2d4d6e; } .pledge h2 { color: #9cc8ff; } }
+.desc { margin: 4px 0 8px; color: var(--muted); }
+.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.error { color: var(--danger); min-height: 1em; }
+.buttons.end { justify-content: flex-end; }
+#vaultStatus b { color: var(--text); }
+dialog { border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); padding: 18px 22px; width: min(420px, 90vw); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h3 { margin: 0 0 6px; }
+dialog label { display: block; margin: 10px 0 3px; font-size: 13px; color: var(--muted); }
+dialog input { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }

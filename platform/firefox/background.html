@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Portapapeles+ (Firefox)</title></head>
+<body>
+  <!-- En Firefox no existe el documento offscreen: el lector vive en la página de fondo. -->
+  <div id="sink" contenteditable="true"></div>
+  <script src="offscreen.js"></script>
+  <script type="module" src="background.js"></script>
+</body>
+</html>

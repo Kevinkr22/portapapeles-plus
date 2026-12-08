@@ -236,3 +236,77 @@ header {
   text-align: center;
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- v1.1: privacidad, fragmentos, menús y diálogos ---------- */
+.hidden, [hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 11px; }
+.error { color: var(--danger); min-height: 1.2em; margin: 6px 0 0; }
+.primary.small { padding: 4px 10px; }
+.text-btn.danger { color: var(--danger); }
+code { font-family: Consolas, "Ubuntu Mono", monospace; font-size: 11px; background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 0 3px; }
+
+.lock { position: fixed; inset: 40px 0 0; background: var(--bg); z-index: 20; display: flex; align-items: center; justify-content: center; }
+.lock-box { text-align: center; padding: 20px 28px; }
+.lock-icon { font-size: 40px; }
+.lock h2 { margin: 6px 0 4px; font-size: 16px; }
+.lock p { margin: 4px 0 12px; }
+#unlockForm { display: flex; gap: 6px; justify-content: center; }
+#pinInput { width: 150px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 6px; padding: 6px 8px; font-size: 15px; letter-spacing: 3px; text-align: center; }
+#pinInput:focus { outline: none; border-color: var(--accent); }
+
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 8px 0; padding: 6px 10px; border-radius: 8px; background: #fff4ce; color: #5c4400; font-size: 12px; }
+@media (prefers-color-scheme: dark) { .banner { background: #4a3b00; color: #ffe9a3; } }
+
+.filters { display: flex; gap: 4px; padding: 0 8px 6px; overflow-x: auto; flex-shrink: 0; }
+.filters:empty { display: none; }
+.filter { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 1px 9px; font-size: 11.5px; white-space: nowrap; }
+.filter.on { background: var(--accent-soft); border-color: var(--accent); }
+
+.item.sensitive { border-style: dashed; }
+.item .content.masked { letter-spacing: 1px; color: var(--muted); }
+.badge.warn { border-color: #d29200; color: #a06f00; }
+@media (prefers-color-scheme: dark) { .badge.warn { color: #f3c04f; } }
+.badge.ok { border-color: #3a9a4d; color: #2b7a3b; }
+@media (prefers-color-scheme: dark) { .badge.ok { color: #7dd88e; } }
+.item .check { position: absolute; left: -2px; top: -2px; width: 16px; height: 16px; accent-color: var(--accent); }
+.selecting .item { padding-left: 20px; }
+.selecting .item .check { left: 4px; top: 9px; }
+.item.checked { border-color: var(--accent); background: var(--accent-soft); }
+
+.selbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border); background: var(--card); }
+.selbar #selCount { font-weight: 600; min-width: 18px; }
+.selbar select { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px; }
+
+.menu { position: fixed; z-index: 30; min-width: 190px; max-height: 360px; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; }
+.menu button { display: flex; width: 100%; gap: 8px; align-items: center; border: 0; background: transparent; text-align: left; padding: 6px 10px; border-radius: 5px; font-size: 12.5px; }
+.menu button:hover, .menu button:focus { background: var(--accent-soft); outline: none; }
+.menu button.danger { color: var(--danger); }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 2px; }
+.menu .menu-title { font-size: 11px; color: var(--muted); padding: 4px 10px 2px; }
+
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.modal-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-height: 100%; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,.3); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 4px 14px; }
+.modal-head h3 { margin: 0; font-size: 14px; }
+.modal-body { padding: 4px 14px; overflow-y: auto; }
+.modal-body textarea, .modal-body input[type=text], .modal-body select { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.modal-body textarea { min-height: 150px; resize: vertical; font-family: inherit; }
+.modal-body label { display: block; margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+.modal-body .result { white-space: pre-wrap; word-break: break-word; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 8px; max-height: 260px; overflow-y: auto; }
+.modal-body .qr { display: block; margin: 6px auto; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 6px; }
+.modal-body .stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.modal-body .stats b { text-align: right; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 14px 12px; flex-wrap: wrap; }
+.progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+.progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+#snipList { list-style: none; margin: 0; padding: 0 8px 8px; overflow-y: auto; flex: 1; }
+.snip { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; cursor: pointer; position: relative; }
+.snip:hover { background: var(--card-hover); }
+.snip .snip-head { display: flex; gap: 8px; align-items: baseline; padding-right: 56px; }
+.snip .snip-name { font-weight: 600; }
+.snip .snip-text { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.snip .btns { position: absolute; top: 5px; right: 5px; display: flex; gap: 1px; }
+.snip .btns button { border: 0; background: transparent; border-radius: 4px; padding: 2px 5px; font-size: 12px; }
+.snip .btns button:hover { background: var(--accent-soft); }

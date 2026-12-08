@@ -1,0 +1,60 @@
+{
+  "manifest_version": 2,
+  "name": "Portapapeles+",
+  "version": "1.1.0",
+  "description": "Historial del portapapeles estilo Win+V, privado y cifrado: anclar, buscar, fragmentos, OCR, QR, emojis y más. Sin enviar datos a Internet.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "portapapeles-plus@kevinkr22.github.io",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "clipboardRead",
+    "clipboardWrite",
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "alarms",
+    "<all_urls>"
+  ],
+  "background": {
+    "page": "background.html",
+    "persistent": true
+  },
+  "browser_action": {
+    "default_title": "Portapapeles+ (Alt+Shift+V)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'",
+  "commands": {
+    "_execute_browser_action": {
+      "suggested_key": { "default": "Alt+Shift+V" },
+      "description": "Abrir el historial del portapapeles"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}

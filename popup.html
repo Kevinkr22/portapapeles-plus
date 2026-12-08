@@ -9,34 +9,96 @@
   <header>
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="history" title="Historial del portapapeles">📋</button>
+      <button class="tab-btn" data-tab="snippets" title="Fragmentos de texto">📝</button>
       <button class="tab-btn" data-tab="emoji" title="Emoji">😀</button>
       <button class="tab-btn" data-tab="kaomoji" title="Kaomoji">;-)</button>
       <button class="tab-btn" data-tab="symbols" title="Símbolos">Ω</button>
     </nav>
+    <button id="pauseBtn" class="icon-btn" title="Pausar el guardado">⏸</button>
+    <button id="lockBtn" class="icon-btn" title="Bloquear ahora" hidden>🔒</button>
     <button id="settingsBtn" class="icon-btn" title="Configuración">⚙️</button>
   </header>
 
+  <!-- Pantalla de bloqueo -->
+  <section id="lockScreen" class="lock" hidden>
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h2>Historial bloqueado</h2>
+      <p>Tu historial está cifrado. Escribe tu PIN para verlo.</p>
+      <form id="unlockForm">
+        <input id="pinInput" type="password" autocomplete="off" placeholder="PIN" aria-label="PIN">
+        <button class="primary" type="submit">Desbloquear</button>
+      </form>
+      <p id="unlockError" class="error" role="alert"></p>
+      <p class="muted small">Lo que copies mientras está bloqueado se guarda igualmente, cifrado.</p>
+    </div>
+  </section>
+
   <section id="tab-history" class="tab active">
+    <div id="pausedBanner" class="banner" hidden>
+      <span id="pausedText">⏸ Guardado en pausa</span>
+      <button id="resumeBtn" class="text-btn">Reanudar</button>
+    </div>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Buscar en el historial…" autocomplete="off">
-      <button id="filterPinned" class="icon-btn" title="Mostrar solo anclados">📌</button>
+      <button id="selectBtn" class="icon-btn" title="Seleccionar varios (pegado múltiple)">☑</button>
       <button id="clearAll" class="text-btn" title="Borrar todo excepto lo anclado">Borrar todo</button>
     </div>
+    <div id="filters" class="filters"></div>
     <div id="disabled" class="notice" hidden>
       <p>El historial del portapapeles está desactivado.</p>
       <button id="enableBtn" class="primary">Activar</button>
     </div>
     <ul id="list" role="listbox"></ul>
-    <div id="empty" class="notice" hidden>
-      <p><strong>Aún no hay nada aquí.</strong></p>
-      <p>Copia algo (Ctrl+C) y aparecerá en este historial.</p>
+    <div id="empty" class="notice" hidden></div>
+    <div id="selBar" class="selbar" hidden>
+      <span id="selCount">0</span>
+      <select id="separator" title="Separador">
+        <option value="\n">Salto de línea</option>
+        <option value="\n\n">Línea en blanco</option>
+        <option value=" ">Espacio</option>
+        <option value=", ">Coma</option>
+        <option value="\t">Tabulación</option>
+        <option value="">Nada</option>
+      </select>
+      <button id="selPaste" class="primary small">Pegar juntos</button>
+      <button id="selCopy" class="text-btn">Copiar</button>
+      <button id="selDelete" class="text-btn danger" title="Eliminar seleccionados">🗑</button>
     </div>
-    <footer class="hint">↑↓ navegar · Enter pegar · Shift+Enter como texto · Supr eliminar · P anclar</footer>
+    <footer class="hint" id="hint">↑↓ navegar · Enter pegar · Shift+Enter como texto · Supr eliminar · P anclar</footer>
+  </section>
+
+  <section id="tab-snippets" class="tab">
+    <div class="toolbar">
+      <input id="snipSearch" type="search" placeholder="Buscar fragmentos…" autocomplete="off">
+      <button id="snipNew" class="primary small">+ Nuevo</button>
+    </div>
+    <ul id="snipList"></ul>
+    <div id="snipEmpty" class="notice" hidden>
+      <p><strong>Escribe menos, pega más.</strong></p>
+      <p>Guarda textos que usas a menudo (firma, dirección, respuestas) y escríbelos con un atajo como <code>;firma</code> en cualquier página.</p>
+    </div>
+    <footer class="hint">Variables: {fecha} {hora} {portapapeles} {cursor}</footer>
   </section>
 
   <section id="tab-emoji" class="tab picker" data-kind="emoji"></section>
   <section id="tab-kaomoji" class="tab picker" data-kind="kaomoji"></section>
   <section id="tab-symbols" class="tab picker" data-kind="symbols"></section>
+
+  <!-- Menú contextual de elementos -->
+  <div id="menu" class="menu" role="menu" hidden></div>
+
+  <!-- Diálogo genérico -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button id="modalClose" class="icon-btn" title="Cerrar">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
 
   <div id="toast" role="status"></div>
   <script type="module" src="popup.js"></script>

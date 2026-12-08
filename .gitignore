@@ -11,3 +11,6 @@ desktop.ini
 # Editores
 .vscode/
 .idea/
+
+# Paquetes generados por build.ps1 / build.sh
+dist/

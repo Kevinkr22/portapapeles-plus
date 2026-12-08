@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Portapapeles+",
-  "version": "1.0.0",
-  "description": "Historial del portapapeles estilo Win+V: anclar, buscar, pegar como texto, emojis, kaomojis, símbolos, acciones sugeridas y sincronización.",
-  "minimum_chrome_version": "116",
+  "version": "1.1.0",
+  "description": "Historial del portapapeles estilo Win+V, privado y cifrado: anclar, buscar, fragmentos, OCR, QR, emojis y más. Sin enviar datos a Internet.",
+  "minimum_chrome_version": "120",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -12,7 +12,8 @@
     "clipboardWrite",
     "contextMenus",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "alarms"
   ],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -36,6 +37,9 @@
     "128": "icons/icon128.png"
   },
   "options_page": "options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": {
