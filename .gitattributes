@@ -1,0 +1,5 @@
+# Scripts de Linux: siempre con saltos de línea LF (con CRLF fallan en Ubuntu)
+*.sh text eol=lf
+
+# Bibliotecas de terceros: se guardan byte a byte, tal como se verificaron
+lib/vendor/** -text
