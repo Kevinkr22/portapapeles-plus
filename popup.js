@@ -19,7 +19,24 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 
+// Modo de visualización: ventana emergente del botón, panel flotante en la página o
+// ventana "siempre visible" (Picture-in-Picture).
+const MODE = (() => {
+  const m = new URLSearchParams(location.search).get('mode');
+  return m === 'overlay' || m === 'pip' ? m : 'popup';
+})();
+document.documentElement.classList.add('mode-' + MODE);
+
+// En el panel, el fondo solo responde tras validar el token de un solo uso del content script.
+let hello = Promise.resolve();
+if (MODE !== 'popup') {
+  const token = location.hash.slice(1);
+  history.replaceState(null, '', location.pathname + location.search);
+  hello = chrome.runtime.sendMessage({ target: 'background', type: 'overlay-hello', token }).catch(() => null);
+}
+
 async function bg(msg) {
+  await hello;
   const r = await chrome.runtime.sendMessage({ target: 'background', ...msg });
   if (r && r.ok === false && r.error) {
     if (r.locked) refresh();
@@ -83,10 +100,29 @@ async function writeContent(c, plain) {
   }
 }
 
+function closePanel() {
+  if (MODE === 'popup') window.close();
+  else if (MODE === 'overlay') bg({ type: 'overlay-close' }).catch(() => {});
+  // En PiP la ventana queda abierta: el usuario la cierra cuando quiera.
+}
+
 function closeSoon(okText) {
   toast(okText);
-  setTimeout(() => window.close(), 1100);
+  if (MODE !== 'pip') setTimeout(closePanel, 1100);
 }
+
+/** Inserta en el campo activo de la página. Devuelve true si se pudo. */
+async function insertInPage(msg, keepOpen = false) {
+  if (MODE === 'pip') return false; // la ventana PiP solo copia
+  if (MODE === 'overlay') {
+    const type = msg.type === 'paste-item' ? 'overlay-insert' : 'overlay-insert-text';
+    return !!(await bg({ ...msg, type, keepOpen }).catch(() => null))?.ok;
+  }
+  const tab = await activeTab();
+  return tab ? !!(await bg({ ...msg, tabId: tab.id }).catch(() => null))?.ok : false;
+}
+
+const copiedMsg = () => MODE === 'pip' ? 'Copiado. Pulsa Ctrl+V en la página' : 'Copiado. Pulsa Ctrl+V donde quieras pegarlo.';
 
 // ---------- Pegar ----------
 async function pasteItem(it, plain = false) {
@@ -99,23 +135,17 @@ async function pasteItem(it, plain = false) {
     return;
   }
   let ok = false;
-  if (settings.autoPaste) {
-    const tab = await activeTab();
-    if (tab) ok = (await bg({ type: 'paste-item', id: it.id, plain, tabId: tab.id }).catch(() => null))?.ok;
-  }
-  if (ok) window.close();
-  else closeSoon(settings.autoPaste ? 'Copiado. Pulsa Ctrl+V donde quieras pegarlo.' : 'Copiado al portapapeles');
+  if (settings.autoPaste) ok = await insertInPage({ type: 'paste-item', id: it.id, plain });
+  if (ok) closePanel();
+  else closeSoon(settings.autoPaste ? copiedMsg() : 'Copiado al portapapeles');
 }
 
 async function pasteText(text, { close = true } = {}) {
   try { await navigator.clipboard.writeText(text); } catch { /* sigue */ }
   let ok = false;
-  if (settings.autoPaste) {
-    const tab = await activeTab();
-    if (tab) ok = (await bg({ type: 'insert-text', text, tabId: tab.id }).catch(() => null))?.ok;
-  }
+  if (settings.autoPaste) ok = await insertInPage({ type: 'insert-text', text }, !close);
   if (!close) { toast(ok ? 'Insertado' : 'Copiado. Pulsa Ctrl+V'); return ok; }
-  if (ok) window.close(); else closeSoon('Copiado. Pulsa Ctrl+V donde quieras pegarlo.');
+  if (ok) closePanel(); else closeSoon(copiedMsg());
   return ok;
 }
 
@@ -690,6 +720,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!$('#menu').hidden) { closeMenu(); e.preventDefault(); return; }
     if (!$('#modal').hidden) { closeModal(); e.preventDefault(); return; }
+    if (MODE === 'overlay') { e.preventDefault(); closePanel(); return; }
   }
   if (!$('#modal').hidden || !$('#lockScreen').hidden || !$('#tab-history').classList.contains('active')) return;
   if (!$('#menu').hidden) return;
@@ -740,6 +771,11 @@ $('#enableBtn').addEventListener('click', async () => {
   await chrome.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...s, enabled: true } });
 });
 $('#settingsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
+$('#closeBtn').addEventListener('click', closePanel);
+$('#pipBtn').addEventListener('click', async () => {
+  const r = await bg({ type: 'pip-open' }).catch(() => null);
+  if (!r?.ok) toast('Tu navegador no permite ventanas siempre visibles aquí', 2500);
+});
 
 // ---------- Fragmentos ----------
 async function loadSnippets() {
@@ -833,8 +869,7 @@ async function addRecent(kind, value) {
 
 async function insertPick(kind, value) {
   addRecent(kind, value);
-  const tab = await activeTab();
-  const ok = tab ? (await bg({ type: 'insert-text', text: value, tabId: tab.id }).catch(() => null))?.ok : false;
+  const ok = await insertInPage({ type: 'insert-text', text: value }, true);
   if (ok) toast('Insertado: ' + value, 900);
   else {
     await navigator.clipboard.writeText(value).catch(() => {});
@@ -871,4 +906,22 @@ async function buildPicker(kind) {
   });
 }
 
-refresh().then(() => { if ($('#lockScreen').hidden) $('#search').focus(); });
+// ---------- Arranque ----------
+async function boot() {
+  if (MODE === 'popup') {
+    // Con el modo "panel flotante", el botón abre el panel en la página y esta ventana se cierra.
+    const s = { ...DEFAULT_SETTINGS, ...((await chrome.storage.local.get('settings')).settings || {}) };
+    if (s.openMode === 'overlay') {
+      const tab = await activeTab().catch(() => null);
+      const r = tab ? await bg({ type: 'overlay-open', tabId: tab.id }).catch(() => null) : null;
+      if (r?.ok) { window.close(); return; }
+    }
+  } else {
+    $('#closeBtn').hidden = MODE !== 'overlay';
+    $('#pipBtn').hidden = MODE !== 'overlay' || !('documentPictureInPicture' in self);
+  }
+  document.documentElement.classList.remove('booting');
+  await refresh();
+  if ($('#lockScreen').hidden) $('#search').focus();
+}
+boot();

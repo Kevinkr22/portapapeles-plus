@@ -759,95 +759,27 @@ async function syncAll() {
 }
 
 // ---------- Pegado en la página ----------
-// Estas funciones se ejecutan DENTRO de la página: deben ser autónomas.
-function probeEditable() {
-  let el = document.activeElement;
-  while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
-  if (!el || /^(IFRAME|FRAME)$/.test(el.tagName)) return false;
-  const isInput = el.tagName === 'TEXTAREA' ||
-    (el.tagName === 'INPUT' && /^(text|search|url|tel|email|password|number|)$/i.test(el.getAttribute('type') || ''));
-  return !!(isInput || el.isContentEditable);
-}
-
-function pageInsert(payload) {
-  const { text, image, plain } = payload;
-  let { html } = payload;
-  let el = document.activeElement;
-  while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
-  if (!el || /^(IFRAME|FRAME)$/.test(el.tagName)) return false;
-  const isInput = el.tagName === 'TEXTAREA' ||
-    (el.tagName === 'INPUT' && /^(text|search|url|tel|email|password|number|)$/i.test(el.getAttribute('type') || ''));
-  const isCE = el.isContentEditable;
-  if (!isInput && !isCE) return false;
-
-  // Sanea el HTML guardado: sin scripts, iframes, manejadores on* ni URLs javascript:.
-  if (html && !plain) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    doc.querySelectorAll('script,style,iframe,frame,object,embed,link,meta,base,form,input,button,textarea,select,noscript,template').forEach((n) => n.remove());
-    for (const node of doc.body.querySelectorAll('*')) {
-      for (const attr of [...node.attributes]) {
-        const name = attr.name.toLowerCase();
-        const val = attr.value.trim().toLowerCase();
-        if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction' ||
-          ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action') && /^(javascript|vbscript|data:text)/.test(val))) {
-          node.removeAttribute(attr.name);
-        }
-      }
-    }
-    html = doc.body.innerHTML;
-  }
-  el.focus();
-
-  // 1) Evento "paste" sintético: lo atienden editores como Gmail, Slack, Notion, GitHub…
-  try {
-    const dt = new DataTransfer();
-    if (image) {
-      const [meta, b64] = image.split(',');
-      const mime = (meta.match(/:(.*?);/) || [])[1] || 'image/png';
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      dt.items.add(new File([bytes], 'imagen.' + (mime.split('/')[1] || 'png'), { type: mime }));
-    } else {
-      dt.setData('text/plain', text);
-      if (html && !plain) dt.setData('text/html', html);
-    }
-    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true, composed: true });
-    if (!el.dispatchEvent(ev)) return true; // La página lo gestionó.
-  } catch (e) { /* continúa con el método manual */ }
-
-  // 2) Inserción manual.
-  if (image) {
-    if (!isCE) return false;
-    const img = document.createElement('img');
-    img.src = image;
-    return document.execCommand('insertHTML', false, img.outerHTML);
-  }
-  if (isCE && html && !plain && document.execCommand('insertHTML', false, html)) return true;
-  if (document.execCommand('insertText', false, text)) return true;
-  if (isInput) {
-    try {
-      const s = el.selectionStart ?? el.value.length;
-      const e = el.selectionEnd ?? s;
-      el.setRangeText(text, s, e, 'end');
-    } catch { el.value += text; }
-    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
-    return true;
-  }
-  return false;
+// lib/insert.js define globalThis.__ppInsert dentro de la página (también lo carga el content script).
+async function injectInserter(target) {
+  await chrome.scripting.executeScript({ target, files: ['lib/insert.js'] });
 }
 
 async function insertInTab(tabId, payload, frameId) {
   try {
     if (frameId === undefined) {
-      const probes = await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, func: probeEditable });
+      await injectInserter({ tabId, allFrames: true });
+      const probes = await chrome.scripting.executeScript({
+        target: { tabId, allFrames: true }, func: () => !!globalThis.__ppInsert?.probe()
+      });
       const ok = probes.filter((r) => r.result);
       if (!ok.length) return false;
       frameId = (ok.find((r) => r.frameId === 0) || ok[0]).frameId;
+    } else {
+      await injectInserter({ tabId, frameIds: [frameId] });
     }
     const [res] = await chrome.scripting.executeScript({
       target: { tabId, frameIds: [frameId] },
-      func: pageInsert,
+      func: (p) => !!globalThis.__ppInsert?.insertActive(p),
       args: [payload]
     });
     return !!res?.result;
@@ -855,6 +787,64 @@ async function insertInTab(tabId, payload, frameId) {
     return false; // páginas restringidas (chrome://, tienda, visor de PDF…)
   }
 }
+
+// ---------- Panel flotante dentro de la página ----------
+// El content script crea un iframe con popup.html?mode=overlay#<token>. El token (de un solo
+// uso, 30 s) demuestra que ese marco lo creó nuestro content script y no una página que
+// incrusta popup.html para engañar al usuario (clickjacking) o recibir lo que pega.
+const frameKey = (sender) => `${sender.tab?.id}:${sender.documentId || sender.frameId}`;
+
+async function overlayToken(msg, sender) {
+  if (!sender.tab || sender.frameId !== 0) throw new Error('No permitido');
+  const token = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const now = Date.now();
+  const tokens = ((await session.get('overlayTokens')) || []).filter((t) => t.exp > now);
+  tokens.push({ token, tabId: sender.tab.id, pip: !!msg.pip, exp: now + 30e3 });
+  await session.set({ overlayTokens: tokens });
+  return { token };
+}
+
+async function overlayHello(msg, sender) {
+  const now = Date.now();
+  const tokens = ((await session.get('overlayTokens')) || []).filter((t) => t.exp > now);
+  // La ventana PiP es otra pestaña: su token no se ata a la pestaña de origen.
+  const i = tokens.findIndex((t) => t.token === String(msg.token || '') && (t.pip || t.tabId === sender.tab?.id));
+  if (i < 0) throw new Error('No autorizado');
+  tokens.splice(i, 1);
+  const auth = ((await session.get('overlayAuth')) || []).slice(-50);
+  auth.push(frameKey(sender));
+  await session.set({ overlayTokens: tokens, overlayAuth: auth });
+  return { ok: true };
+}
+
+async function frameAuthorized(sender) {
+  return ((await session.get('overlayAuth')) || []).includes(frameKey(sender));
+}
+
+function toTabTop(tabId, msg) {
+  return chrome.tabs.sendMessage(tabId, { type: 'pp-overlay', ...msg }, { frameId: 0 });
+}
+
+async function overlayInsert(tabId, payload, keepOpen) {
+  const r = await toTabTop(tabId, { action: 'insert', payload, keepOpen: !!keepOpen }).catch(() => null);
+  if (r?.retry) return { ok: await insertInTab(tabId, payload) }; // el campo está en un iframe
+  return { ok: !!r?.ok };
+}
+
+async function overlayOpen(tabId) {
+  try {
+    return { ok: !!(await toTabTop(tabId, { action: 'toggle' }))?.ok };
+  } catch {
+    // Pestaña abierta antes de instalar la extensión: se inyecta el content script.
+    try {
+      await chrome.scripting.executeScript({ target: { tabId, frameIds: [0] }, files: ['lib/insert.js', 'content.js'] });
+      return { ok: !!(await toTabTop(tabId, { action: 'toggle' }))?.ok };
+    } catch {
+      return { ok: false }; // página restringida: se usa la ventana emergente
+    }
+  }
+}
+
 
 async function getItemContent(id) {
   const it = (await getItems()).find((i) => i.id === id);
@@ -974,7 +964,7 @@ async function ensureAlarm() {
 }
 
 // ---------- Mensajes ----------
-const CONTENT_ALLOWED = new Set(['page-copy', 'snippet-triggers', 'snippet-expand']);
+const CONTENT_ALLOWED = new Set(['page-copy', 'snippet-triggers', 'snippet-expand', 'overlay-token']);
 
 function isTrusted(sender) {
   return sender.id === chrome.runtime.id && (sender.url || '').startsWith(EXT_ORIGIN);
@@ -983,6 +973,11 @@ function isTrusted(sender) {
 async function handle(msg, sender) {
   const trusted = isTrusted(sender);
   if (!trusted && !CONTENT_ALLOWED.has(msg.type)) throw new Error('No permitido');
+  // popup.html dentro de un marco (panel flotante) solo responde si lo creó nuestro content script.
+  if (trusted && /\/popup\.html/.test(sender.url || '') && sender.frameId &&
+      msg.type !== 'overlay-hello' && !(await frameAuthorized(sender))) {
+    throw new Error('No autorizado');
+  }
   if (trusted && !/offscreen\.html|background\.html/.test(sender.url || '')) {
     await session.set({ lastActivity: Date.now() });
   }
@@ -1032,6 +1027,26 @@ async function handle(msg, sender) {
     }
     case 'insert-text':
       return { ok: await insertInTab(msg.tabId, { text: String(msg.text || ''), plain: true }) };
+
+    // --- Panel flotante ---
+    case 'overlay-token': return overlayToken(msg, sender);
+    case 'overlay-hello': return overlayHello(msg, sender);
+    case 'overlay-open': return overlayOpen(msg.tabId);
+    case 'overlay-close':
+      if (sender.tab) await toTabTop(sender.tab.id, { action: 'close' }).catch(() => {});
+      return { ok: true };
+    case 'overlay-insert': {
+      if (!sender.tab) throw new Error('No permitido');
+      const payload = await payloadFor(msg.id, msg.plain);
+      return payload ? overlayInsert(sender.tab.id, payload, msg.keepOpen) : { ok: false };
+    }
+    case 'overlay-insert-text': {
+      if (!sender.tab) throw new Error('No permitido');
+      return overlayInsert(sender.tab.id, { text: String(msg.text || ''), plain: true }, msg.keepOpen);
+    }
+    case 'pip-open':
+      if (!sender.tab) throw new Error('No permitido');
+      return (await toTabTop(sender.tab.id, { action: 'pip' }).catch(() => null)) || { ok: false };
     case 'snippets-list': return listSnippets();
     case 'snippet-save': return saveSnippet(msg.snippet || {});
     case 'snippet-delete': return deleteSnippet(msg.id);

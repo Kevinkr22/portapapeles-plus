@@ -38,7 +38,7 @@
   },
   "options_page": "options.html",
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'"
   },
   "commands": {
     "_execute_action": {
@@ -49,10 +49,13 @@
       "description": "Abrir el historial del portapapeles"
     }
   },
+  "web_accessible_resources": [
+    { "resources": ["popup.html"], "matches": ["<all_urls>"] }
+  ],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["lib/insert.js", "content.js"],
       "all_frames": true,
       "run_at": "document_start"
     }

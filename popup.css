@@ -34,6 +34,10 @@ body {
   color: var(--text);
   overflow: hidden;
 }
+/* Mientras decide si abre el panel flotante, la ventana emergente ocupa 1 px y no se ve. */
+html.booting body { width: 1px; height: 1px; visibility: hidden; }
+/* Panel flotante y ventana PiP: ocupa todo el marco. */
+html.mode-overlay body, html.mode-pip body { width: 100vw; height: 100vh; }
 button { font: inherit; color: inherit; cursor: pointer; }
 header {
   display: flex;

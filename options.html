@@ -86,6 +86,11 @@
 
     <section>
       <h2>⚡ Pegado, fragmentos y acciones</h2>
+      <label class="row"><span><b>Cómo se abre el historial</b><small>El panel flotante aparece dentro de la página, junto al cursor, sin bordes; se mueve desde su borde superior y cambia de tamaño desde la esquina. Con ⧉ se convierte en una ventana siempre visible. En páginas del navegador (chrome://, tienda…) se usa la ventana emergente.</small></span>
+        <select data-key="openMode">
+          <option value="overlay">Panel flotante (recomendado)</option>
+          <option value="popup">Ventana emergente</option>
+        </select></label>
       <label class="row"><span><b>Pegar automáticamente</b><small>Al elegir un elemento se pega en el campo activo de la página. Si no es posible, solo se copia.</small></span>
         <input type="checkbox" data-key="autoPaste"></label>
       <label class="row"><span><b>Expandir fragmentos</b><small>Escribe un atajo (p. ej. <code>;firma</code>) y se reemplaza por su texto. Se gestionan en la pestaña 📝 del panel. Nunca actúa en campos de contraseña.</small></span>

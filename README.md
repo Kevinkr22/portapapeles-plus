@@ -33,6 +33,7 @@ Genera `dist/chrome/`, `dist/firefox/` y un `.zip` de cada uno, listos para las 
 ### Las del portapapeles de Windows
 | Windows (Win+V) | Portapapeles+ |
 |---|---|
+| Panel flotante junto al cursor | ✅ Sin bordes dentro de la página: se mueve desde el borde superior, cambia de tamaño desde la esquina y recuerda su tamaño. Con ⧉ pasa a una **ventana siempre visible** (Chrome/Edge 116+) |
 | Historial de texto, HTML e imágenes (25 elementos, 4 MB) | ✅ De **cualquier aplicación** del sistema; límites configurables |
 | Anclar elementos | ✅ 📌, más **carpetas** para organizarlos |
 | Eliminar / «Borrar todo» | ✅ «Borrar todo» conserva los anclados y vacía el portapapeles |
@@ -79,7 +80,8 @@ Genera `dist/chrome/`, `dist/firefox/` y un `.zip` de cada uno, listos para las 
 |---|---|
 | `background.js` | Núcleo: historial, cifrado, datos sensibles, fragmentos, menú contextual, sincronización, pegado |
 | `offscreen.js` | Lee el portapapeles del sistema (intervalo adaptativo) y lo escribe/vacía |
-| `content.js` | En las páginas: origen de las copias y expansión de fragmentos |
+| `content.js` | En las páginas: origen de las copias, expansión de fragmentos y panel flotante |
+| `lib/insert.js` | Inserta el elemento elegido en el campo activo de la página |
 | `popup.*` | Panel tipo Win+V · `options.*`: configuración |
 | `lib/vault.js` | Cifrado (Web Crypto) · `lib/sensitive.js`: detección · `lib/transforms.js`: transformaciones |
 | `lib/vendor/` | QR y OCR (ver `lib/vendor/THIRD_PARTY.md`) |
@@ -88,7 +90,8 @@ Genera `dist/chrome/`, `dist/firefox/` y un `.zip` de cada uno, listos para las 
 ## Limitaciones
 - Solo captura con el navegador abierto, y no puede usar la tecla Win+V ni pegar en otras
   aplicaciones (fuera del navegador: elige el elemento y pulsa Ctrl+V).
-- No pega en páginas internas (`chrome://`, tiendas, visor de PDF).
+- No pega en páginas internas (`chrome://`, tiendas, visor de PDF); allí se abre la ventana emergente.
+- La ventana siempre visible (⧉) solo copia: pulsa Ctrl+V en la página.
 - Las aplicaciones de Windows que marcan su contenido como «no guardar en el historial»
   (p. ej. algunos gestores de contraseñas) no pueden distinguirse desde el navegador; para eso
   está la detección de datos sensibles y la pausa.

@@ -17,6 +17,11 @@ Extensión de navegador (Chromium MV3 + Firefox MV2) que replica el portapapeles
   PBKDF2(PIN). Clave descifrada solo en `storage.session` (o memoria en Firefox). Elementos
   cifrados guardan `enc` en vez de `text/html/source`; imágenes en `img:<id>`.
 - Datos sensibles (`lib/sensitive.js`): nunca se sincronizan, exportan ni van al menú contextual.
+- Panel flotante: `content.js` (marco principal) crea un iframe `popup.html?mode=overlay#<token>`
+  en un shadow root cerrado. El token (un solo uso, 30 s) se pide con `overlay-token` y el
+  iframe lo canjea con `overlay-hello`; `handle()` rechaza a popup.html en un marco
+  (`sender.frameId` ≠ 0) no autorizado, para que una página no pueda incrustarlo.
+  `mode=pip` es la ventana Document Picture-in-Picture (es otra pestaña; solo copia).
 - Bibliotecas de terceros en `lib/vendor/` (verificadas con el hash sha512 de npm; ver THIRD_PARTY.md).
 
 ## Pruebas
